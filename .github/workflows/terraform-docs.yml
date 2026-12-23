@@ -11,36 +11,20 @@ on:
       - opened
       - synchronize
       - reopened
-  pull_request_target:
-    paths:
-      - "**.tf"
-    types:
-      - opened
-      - synchronize
-      - reopened
 
 jobs:
   docs:
     name: Generate Terraform docs
 
-    # If the PR is coming from a fork (pull_request_target), ensure it's opened by "dependabot[bot]".
-    # Otherwise, clone it normally.
-    if: |
-      (github.event_name == 'pull_request_target' && github.actor == 'dependabot[bot]') ||
-      (github.event_name != 'pull_request_target' && github.actor != 'dependabot[bot]')
+    permissions:
+      contents: write
+
     runs-on: ubuntu-24.04
     steps:
       - name: Checkout
-        if: ${{ github.event_name != 'pull_request_target' }}
         uses: actions/checkout@v7.0.1
         with:
           ref: ${{ github.event.pull_request.head.ref }}
-
-      - name: Checkout
-        if: ${{ github.event_name == 'pull_request_target' }}
-        uses: actions/checkout@v7.0.1
-        with:
-          ref: ${{ github.event.pull_request.head.sha }}
 
       - name: Render terraform docs inside the README.md and push changes back to PR branch
         uses: terraform-docs/gh-actions@v1.4.1
