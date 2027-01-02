@@ -1,2 +1,2 @@
-checkov==3.4.18
+checkov==3.4.20
 pip==26.3.1
